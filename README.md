@@ -10,7 +10,7 @@ Routes: `/`, `/about`, `/services`, `/pricing`, `/work`, `/work/[slug]`, `/conta
 
 Deploys automatically when changes merge to **main** (Vercel project `hopetheorylabs`, Next.js hybrid deployment (prerendered pages and App Router functions)). Custom domain is configured in the Vercel dashboard when ready.
 
-Current release (22 Nov 2026): broader engineering positioning (no public founder profiles), Instrument brand, full-viewport **WebGL scene** with SVG fallback, website package pricing (AI and bespoke work quoted per scope), and a **floating site assistant** (FAQ, optional free-tier models, lead capture).
+The live site includes the studio's engineering positioning (company-only, with no public founder profiles), the Instrument brand, a full-viewport **WebGL scene** with an SVG fallback, website package pricing (AI and bespoke work quoted per scope), dedicated `/work` pages, and a **floating site assistant** (FAQ, optional free-tier models, lead capture).
 
 ## Stack
 
@@ -26,6 +26,7 @@ npm run typecheck
 npm run build
 npm test
 npm run test:e2e   # needs: npx playwright install chromium
+npm run smoke:prod # signed-out checks against production (or pass a base URL)
 ```
 
 Copy `.env.example` to `.env.local` only when exercising the assistant or lead APIs locally. Production secrets stay in Vercel.

@@ -12,7 +12,8 @@
     "perf:lighthouse": "npm run build && node scripts/run-lighthouse-mobile.mjs",
     "test": "node scripts/check-design-tokens.mjs && node scripts/check-assistant-kb.mjs && node scripts/check-api.mjs && node scripts/check-whatsapp.mjs",
     "test:e2e": "playwright test",
-    "evidence": "node scripts/capture-evidence.mjs"
+    "evidence": "node scripts/capture-evidence.mjs",
+    "smoke:prod": "node scripts/verify-public-runtime.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

@@ -8,7 +8,7 @@ One responsive, accessible marketing site. Do not iframe the source HTML. Copy, 
 
 ## Stack and implementation constraints
 
-- Next.js App Router, TypeScript, Tailwind CSS v4, Framer Motion LazyMotion, hybrid Next.js App Router with static marketing pages and Node API routes, Vercel.
+- Next.js App Router, TypeScript, Tailwind CSS v4, Three.js with React Three Fiber, prerendered marketing pages and Node API routes, Vercel.
 - Copy in `content/en.ts`.
 - Fonts via `next/font/google`: Instrument Sans and Newsreader (mono labels use the system monospace stack).
 - No analytics, cookies, tracking, fake metrics or testimonials.
@@ -22,7 +22,7 @@ One responsive, accessible marketing site. Do not iframe the source HTML. Copy, 
 ## Visual system
 
 - Palette and typography as in `docs/BRAND.md`.
-- Hero (FDE-led, 23 November 2026): eyebrow “Forward-deployed engineering (FDE) · Dhaka, Bangladesh”, H1 “Find where AI pays off. / Then we build it with you.” The two-sentence supporting line explains the optional AI Audit (workflow/data mapping, lost time, ranked AI opportunities) and forward-deployed engineers building and testing with the people who use the tools. Primary CTA “Discuss a project” opens a project-prefilled WhatsApp message; secondary CTA “Explore our work” leads to the work section. Keep the original white/brass headline styling and immersive experience. Do not imply every client must buy an audit. No tagline, invented proof or “first in Bangladesh” claim. Copy source: `content/en.ts`.
+- Hero (FDE-led heading, 23 November 2026; supporting line proposed as Option A): eyebrow “Forward-deployed engineering (FDE) · Dhaka, Bangladesh”, H1 “Find where AI pays off. / Then we build it with you.” The supporting line describes designing, building and integrating AI and software for startups, growing businesses and larger organisations; forward-deployed engineers working alongside the client team on real workflows; and an optional AI Audit when the starting point is unclear. This supporting line needs owner sign-off before it is treated as locked. Primary CTA “Discuss a project” opens a project-prefilled WhatsApp message; secondary CTA “Explore our work” leads to the work section. Keep the original white/brass headline styling and immersive experience. Do not imply every client must buy an audit. No tagline, invented proof or “first in Bangladesh” claim. Copy source: `content/en.ts`.
 - Eight flow sources: **Productivity, CRM, Databases, Files, Apps, APIs, Systems, People** with captions in `hero.coreNodeDetails` (kinds of data, not client integrations).
 - Intro overlay (brand + line), grain + vignette, custom cursor (mouse only), magnetic hero CTA, header blur on scroll.
 - HUD states: **Scattered → Structured → Alive** (not the old per-section IO labels in WebGL mode).

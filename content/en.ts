@@ -21,7 +21,7 @@ export const en: SiteContent = {
     eyebrow: "Forward-deployed engineering (FDE) · Dhaka, Bangladesh",
     heading: "Find where AI pays off. / Then we build it with you.",
     subheading:
-      "An AI Audit maps your workflows and data, identifies where time is lost, and ranks AI opportunities worth pursuing. Our forward-deployed engineers then work alongside your team to build and test practical tools with the people who will use them.",
+      "We design, build and integrate AI and software for startups, growing businesses and larger organisations. Our forward-deployed engineers work alongside your team on real workflows, from custom web and mobile products to AI integrations and connected systems. Not sure where to begin? An optional AI Audit ranks the opportunities worth pursuing.",
     primaryCta: "Discuss a project", whatsappLink: whatsappProjectLink,
     secondaryCta: "Explore our work", secondaryHref: "/work",
     coreDescription: "An animated intelligence core connects websites, CRM, databases, files, apps, APIs, systems and people.",
@@ -332,7 +332,7 @@ export const en: SiteContent = {
         demonstrates:
           "The site includes accessible fallbacks, a WebGL scene on capable desktops and reduced-motion support. Built and shipped by the studio itself.",
         deliverables: [
-          "Static Next.js export on Vercel",
+          "Prerendered Next.js pages and server route handlers on Vercel",
           "WhatsApp-first contact and plain-language pricing",
           "WebGL experience with SVG fallback and reduced-motion support",
         ],

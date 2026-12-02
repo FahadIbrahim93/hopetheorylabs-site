@@ -1,9 +1,11 @@
 # Status — 2 December 2026
 
+**Readiness:** The live Vercel alias passed signed-out GET smoke checks; that is not a branded-domain launch, enquiry-delivery verification, or cross-device acceptance. Track release work in the [launch epic](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/90). Use [SPEC.md](SPEC.md) for intended behavior and [QA_RESULTS.md](QA_RESULTS.md) for dated results.
+
 - On 2 December 2026 (Asia/Dhaka), a signed-out production smoke test against https://hopetheorylabs.vercel.app returned HTTP 200 for the public pages (`/`, `/about`, `/services`, `/pricing`, `/contact`, `/work` and the three case pages), both API health routes, `robots.txt`, `sitemap.xml` and `og.png`. `/api/chat` and `/api/lead` returned JSON `{ "ok": true, "service": "chat" }` and `{ "ok": true, "service": "lead" }`, with no login wall. Run the check with `npm run smoke:prod`. The script was added in [#94](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/94); it now also covers those public files and accepts a base URL.
 - [#89](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/89), [#91](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/91), [#92](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/92), [#93](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/93) and [#94](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/94) merged on 27 November. A signed-out check that day also returned 200 for the public pages and both API health routes.
 - One synthetic enquiry reached the production database on 25 November and was removed after verification. Email alerts were inactive at that check. See [production evidence](PRODUCTION_CHECK_2026-11-25.md) and [lead operations](LEAD_OPERATIONS.md). Later smoke tests sent GET requests only.
-- Remaining launch work includes inbox delivery, real-device QA and the internal [Workflow Lab prototype](FLAGSHIP_DEMO_WORKFLOW_LAB.md). The 1 January 2027 soft launch is a target.
+- Remaining launch work includes inbox delivery, real-device QA and the internal [Workflow Lab prototype](FLAGSHIP_DEMO_WORKFLOW_LAB.md). The soft-launch date is a target, not release approval.
 
 ## Current deploy
 

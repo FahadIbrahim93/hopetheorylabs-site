@@ -12,12 +12,16 @@
 
 [#74](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/74) signed-out production and API health checks passed on 27 November and again on 2 December 2026 (Asia/Dhaka), including `robots.txt`, `sitemap.xml` and `og.png`. [#80](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/80) was fixed in merged [#81](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/81); both API GET health routes now return the expected JSON. Close those two issues once the evidence is posted.
 
+## Branded launch gate (owner decision)
+
+- Before calling the launch complete, verify the approved primary domain over HTTPS, canonical URLs, redirects, and sitemap. This does not authorize a purchase or DNS change. Company-domain email is separate; if it is adopted, verify delivery and DNS authentication before relying on it.
+
 ## Next — truth, safety, release quality (P1)
 
 | Order | Work | Dependency / acceptance | Owner |
 | --- | --- | --- | --- |
 | 2 | [#87](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/87) Audit distributed brand and print PDF identities and regenerate if needed | Public identity policy [#43](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/43); review actual assets, generators, rendered PDFs and publishing surfaces | Brand + owner |
-| 3 | Review supporting hero copy and conversion hierarchy; keep the AI Audit optional and website packages visibly separate | Preserve the exact approved headline, brand, pricing and no-public-founder rules in [SPEC.md](SPEC.md). A proposed Option A subheading is in review and must not merge without owner sign-off | Owner + UX |
+| 3 | Review supporting hero copy and conversion hierarchy; keep the AI Audit optional and website packages visibly separate | Preserve the exact approved headline, brand, pricing and no-public-founder rules in [SPEC.md](SPEC.md). Option A merged in [#95](https://github.com/FahadIbrahim93/hopetheorylabs-site/pull/95); keep the heading unchanged and verify the supported copy on the target deployment | Owner + UX |
 | 4 | [#66](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/66) Fresh production route-by-route responsive, WebGL, cross-browser and accessibility sign-off | Real phone and GPU, Safari and Firefox, keyboard and screen reader, 360–1920 px, latest-build Lighthouse ≥90 in each category, CLS <0.1 | Engineering + manual reviewer |
 | 5 | [#67](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/67) Owner-only CI, alerting, Vercel and repository controls | Check required gates, security alerts, env names and targets, deployment protection and rollback; never print or share values | Owner |
 
@@ -30,7 +34,6 @@
 
 ## Later — polish and optional work (P2)
 
-- Branded domain and company-domain email: the owner chooses and approves any purchase or DNS changes; verify HTTPS, canonical URLs, sitemap, SPF/DKIM/DMARC and deliverability before launch.
 - [#68](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/68) Optional Bangla site: only after reviewed Bangla copy and font and visual accessibility QA. This is not a current launch blocker, and no language toggle should ship beforehand.
 - [#42](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/42) Historical positioning epic: reconcile after [#43](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/43) is verified in production and collateral; do not reopen shipped design.
 - [#77](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/77) 23 November–4 December sprint remains a timeboxed coordination record. [#90](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/90) is the quality umbrella, **not a duplicate implementation backlog**.

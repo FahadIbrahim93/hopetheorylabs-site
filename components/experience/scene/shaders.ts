@@ -51,15 +51,14 @@ void main() {
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  // Modest size bump vs original (1.3 + aR*2.) so particles stay readable.
-  gl_PointSize = (1.5 + aR * 2.1) * uPR * (9. / -mv.z) * (1. + t2 * .4);
+  gl_PointSize = (1.45 + aR * 2.15) * uPR * (9. / -mv.z) * (1. + t2 * .4);
 
-  // Subtle brass tint on scatter (was slate-blue); still morphs to gold then galaxy.
-  vec3 col = mix(vec3(.62, .52, .32), vec3(.72, .54, .18), t1);
+  // Clean brass on scatter; morphs toward soft gold then galaxy.
+  vec3 col = mix(vec3(.70, .53, .20), vec3(.82, .70, .42), t1);
   col = mix(col, mix(vec3(1., .6, .25), vec3(.45, .65, 1.), smoothstep(0., 6., r)), t2);
   vC = col + rg * .5;
-  // Light opacity lift at hero only — still quiet behind the headline.
-  vA = mix(.48, .9, t1) * (.65 + .35 * aR) * uD * (1. - .3 * t2) + rg * .5 * uD;
+  // Present but quiet behind the headline.
+  vA = mix(.42, .88, t1) * (.68 + .32 * aR) * uD * (1. - .3 * t2) + rg * .5 * uD;
 }
 `;
 
@@ -70,8 +69,7 @@ void main() {
   float d = length(gl_PointCoord - .5);
   if (d > .5) discard;
   float a = smoothstep(.5, 0., d);
-  // Milder than a*a (original) but not fully linear — keeps soft edges without glow flood.
-  gl_FragColor = vec4(vC * (.6 + a), a * a * vA * 1.55);
+  gl_FragColor = vec4(vC * (.55 + a), a * a * vA * 1.5);
 }
 `;
 

@@ -9,6 +9,9 @@
   galaxy); aR is a per-particle random that staggers both transitions.
   uM is the pointer in group space (repulsion), uC/uK the last burst
   origin and time (expanding ring).
+
+  Vertex work is gated by morph phase so the default hero scatter path
+  skips galaxy trig, globe breathing, far-pointer repulsion, and expired bursts.
 */
 
 export const particleVertex = /* glsl */ `
@@ -26,28 +29,40 @@ void main() {
   float t2 = clamp((uP - 1. - aR * .35) / .65, 0., 1.);
   t2 = t2 * t2 * (3. - 2. * t2);
 
-  // Galaxy: differential rotation, faster near the core.
+  // Galaxy: differential rotation only while morphing into / through galaxy.
   vec3 c = aC;
-  float r = length(c.xz);
-  float an = uT * .4 / (.8 + r * .4);
-  float cs = cos(an), sn = sin(an);
-  c.xz = mat2(cs, -sn, sn, cs) * c.xz;
+  float r = 0.;
+  if (t2 > 0.001) {
+    r = length(c.xz);
+    float an = uT * .4 / (.8 + r * .4);
+    float cs = cos(an), sn = sin(an);
+    c.xz = mat2(cs, -sn, sn, cs) * c.xz;
+  }
 
-  // Scattered: slow drift. Globe: gentle breathing.
+  // Scattered: slow drift always. Globe breathing only once t1 is live.
   vec3 a = position + vec3(sin(uT * .3 + aR * 40.), cos(uT * .25 + aR * 55.), sin(uT * .2 + aR * 30.)) * .5;
-  vec3 b = aB * (1. + .015 * sin(uT * 1.5 + aR * 20.));
+  vec3 b = aB;
+  if (t1 > 0.001) {
+    b *= (1. + .015 * sin(uT * 1.5 + aR * 20.));
+  }
   vec3 p = mix(mix(a, b, t1), c, t2);
 
-  // Pointer repulsion.
+  // Pointer repulsion — skip particles far from the cursor.
   vec3 d = p - uM;
-  float f = exp(-dot(d, d) * .35);
-  p += normalize(d + .0001) * f * .9;
+  float dd = dot(d, d);
+  if (dd < 40.) {
+    float f = exp(-dd * .35);
+    p += normalize(d + .0001) * f * .9;
+  }
 
-  // Burst ring travelling outward from uC for 3.5 s.
-  vec3 e = p - uC;
+  // Burst ring only while the 3.5 s window is active.
+  float rg = 0.;
   float wt = uT - uK;
-  float rg = exp(-pow((length(e) - wt * 7.) * 1.1, 2.)) * step(0., wt) * step(wt, 3.5) * (1. - wt / 3.5);
-  p += normalize(e + .0001) * rg * 1.6;
+  if (wt >= 0. && wt <= 3.5) {
+    vec3 e = p - uC;
+    rg = exp(-pow((length(e) - wt * 7.) * 1.1, 2.)) * (1. - wt / 3.5);
+    p += normalize(e + .0001) * rg * 1.6;
+  }
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;

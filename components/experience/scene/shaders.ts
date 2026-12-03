@@ -51,12 +51,15 @@ void main() {
 
   vec4 mv = modelViewMatrix * vec4(p, 1.);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = (1.3 + aR * 2.) * uPR * (9. / -mv.z) * (1. + t2 * .4);
+  // Slightly larger points in scatter so brass reads on dark ink.
+  gl_PointSize = (1.8 + aR * 2.4) * uPR * (9. / -mv.z) * (1. + t2 * .4);
 
-  vec3 col = mix(vec3(.45, .52, .62), vec3(.72, .54, .18), t1);
+  // Scatter starts at brand brass (#B8892F); morph still goes toward gold then galaxy.
+  vec3 col = mix(vec3(.72, .54, .18), vec3(.85, .76, .54), t1);
   col = mix(col, mix(vec3(1., .6, .25), vec3(.45, .65, 1.), smoothstep(0., 6., r)), t2);
   vC = col + rg * .5;
-  vA = mix(.35, .9, t1) * (.6 + .4 * aR) * uD * (1. - .3 * t2) + rg * .5 * uD;
+  // Higher base opacity at hero (t1=0) so particles are clearly visible.
+  vA = mix(.75, .9, t1) * (.75 + .25 * aR) * uD * (1. - .3 * t2) + rg * .5 * uD;
 }
 `;
 
@@ -67,7 +70,8 @@ void main() {
   float d = length(gl_PointCoord - .5);
   if (d > .5) discard;
   float a = smoothstep(.5, 0., d);
-  gl_FragColor = vec4(vC * (.6 + a), a * a * vA * 1.4);
+  // Soft linear halo (was a*a) so edges stay visible without harsh cores.
+  gl_FragColor = vec4(vC * (.6 + a), a * vA * 1.7);
 }
 `;
 

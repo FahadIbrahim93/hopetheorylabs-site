@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
   - Starts only after first paint, and only while the hero is visible
     (IntersectionObserver) and the tab is visible (visibilitychange).
   - Max 60 particles on mobile, 140 on desktop; devicePixelRatio capped at 2.
-  - Dot opacity 0.5–0.8; soft gold halo; no pointer interaction.
+  - Dot opacity ~0.28–0.55; no pointer interaction.
   - prefers-reduced-motion: exactly one static frame, no drift.
   Canvas is aria-hidden; the static CSS fallback beneath it carries the look.
 
@@ -24,13 +24,13 @@ interface Particle {
   vx: number;
   vy: number;
   r: number; // radius, px
-  base: number; // base opacity 0.5–0.8
+  base: number; // base opacity
 }
 
 const COUNT_MOBILE = 60;
 const COUNT_DESKTOP = 140;
-const MIN_OPACITY = 0.5;
-const MAX_OPACITY = 0.8;
+const MIN_OPACITY = 0.28;
+const MAX_OPACITY = 0.55;
 const DRIFT = 3.5; // max drift speed, px/s
 
 const MOBILE_QUERY = "(max-width: 767px)";
@@ -74,7 +74,7 @@ export default function LabsBackground() {
         y: Math.random() * height,
         vx: (Math.random() * 2 - 1) * DRIFT,
         vy: (Math.random() * 2 - 1) * DRIFT,
-        r: 1.0 + Math.random() * 1.8,
+        r: 0.75 + Math.random() * 1.4,
         base: MIN_OPACITY + Math.random() * (MAX_OPACITY - MIN_OPACITY),
       }));
     }
@@ -99,14 +99,7 @@ export default function LabsBackground() {
           else if (p.y > height + 4) p.y = -4;
         }
 
-        const op = opacityFor(p);
-        // Soft gold halo (larger, lower alpha) then brighter core.
-        ctx!.fillStyle = `rgba(184, 137, 47, ${(op * 0.28).toFixed(3)})`;
-        ctx!.beginPath();
-        ctx!.arc(p.x, p.y, p.r * 2.4, 0, Math.PI * 2);
-        ctx!.fill();
-
-        ctx!.fillStyle = `rgba(216, 193, 138, ${op.toFixed(3)})`;
+        ctx!.fillStyle = `rgba(184, 137, 47, ${opacityFor(p).toFixed(3)})`;
         ctx!.beginPath();
         ctx!.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx!.fill();

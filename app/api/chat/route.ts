@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 /*
  * POST /api/chat — the assistant's model endpoint.
  *
- * Provider chain: Groq free tier → Google Gemini free tier → the scripted FAQ
+ * Provider chain: Google Gemini → the bilingual scripted FAQ
  * matcher in `lib/assistant/kb.ts`. The last step needs no key at all, so the
  * chat keeps answering with nothing configured.
  *
@@ -14,8 +14,9 @@ export const dynamic = "force-dynamic";
  */
 import { en } from "@/content/en";
 import {
-  HANDOFF_REPLY,
+  handoffReply,
   buildSystemPrompt,
+  detectChatLanguage,
   hasBangla,
   isIdentityQuestion,
   IDENTITY_REPLY,
@@ -51,52 +52,27 @@ function sanitize(reply: string): string {
     .slice(0, 1200);
 }
 
-async function askGroq(turns: Turn[], system: string): Promise<string | null> {
-  const key = process.env.GROQ_API_KEY;
-  if (!key) return null;
-  try {
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        model: "llama-3.1-8b-instant",
-        temperature: 0.3,
-        max_tokens: 320,
-        messages: [{ role: "system", content: system }, ...turns],
-      }),
-      signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) {
-      logEvent("chat.provider", { provider: "groq", status: response.status });
-      return null;
-    }
-    const data = (await response.json()) as {
-      choices?: { message?: { content?: string } }[];
-    };
-    const reply = text(data.choices?.[0]?.message?.content);
-    return reply || null;
-  } catch {
-    logEvent("chat.provider", { provider: "groq", status: 0 });
-    return null;
-  }
-}
-
 async function askGemini(turns: Turn[], system: string): Promise<string | null> {
-  const key = process.env.GEMINI_API_KEY;
+  const key = process.env.GEMINI_API_KEY?.trim();
   if (!key) return null;
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+  if (!/^gemini-[a-z0-9.-]{1,80}$/.test(model)) return null;
+  const redact = (value: string) => value
+    .replace(/\b[^\s@]+@[^\s@]+\.[^\s@]+\b/g, "[email removed]")
+    .replace(/(?:\+?88[ -]?)?01[3-9](?:[ -]?\d){8}\b/g, "[phone removed]");
   try {
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: system }] },
           contents: turns.map((turn) => ({
             role: turn.role === "assistant" ? "model" : "user",
-            parts: [{ text: turn.content }],
+            parts: [{ text: redact(turn.content) }],
           })),
-          generationConfig: { temperature: 0.3, maxOutputTokens: 320 },
+          generationConfig: { temperature: 0.2, maxOutputTokens: 384, thinkingConfig: { thinkingLevel: "MINIMAL" } },
         }),
         signal: AbortSignal.timeout(12000),
       },
@@ -106,9 +82,9 @@ async function askGemini(turns: Turn[], system: string): Promise<string | null> 
       return null;
     }
     const data = (await response.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
+      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
     };
-    const reply = text(data.candidates?.[0]?.content?.parts?.[0]?.text);
+    const reply = text(data.candidates?.[0]?.content?.parts?.filter((part) => !part.thought).map((part) => part.text ?? "").join(""));
     return reply || null;
   } catch {
     logEvent("chat.provider", { provider: "gemini", status: 0 });
@@ -121,6 +97,7 @@ export function GET(): Response {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  let question = "";
   try {
     const body = await readJson(request);
     if (!body || !Array.isArray(body.messages)) {
@@ -134,7 +111,7 @@ export async function POST(request: Request): Promise<Response> {
       const content = text((item as { content?: unknown }).content);
       if (role !== "user" && role !== "assistant") continue;
       if (!content) continue;
-      if (role === "user" && content.length > MAX_CHARS) {
+      if (content.length > MAX_CHARS) {
         return jsonResponse({ error: "too_long", message: en.assistant.tooLong }, 400);
       }
       turns.push({ role, content });
@@ -145,6 +122,7 @@ export async function POST(request: Request): Promise<Response> {
       return jsonResponse({ error: "bad_request" }, 400);
     }
 
+    question = last.content;
     let limited = false;
     try {
       limited = await overLimit(`chat:${clientKey(request)}`, MESSAGE_LIMIT, WINDOW_MS);
@@ -159,22 +137,18 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const lang = hasBangla(last.content) ? "bn" : "en";
+    const lang = detectChatLanguage(last.content);
     // Enforce unpublished identity policy before any external model call.
     // This prevents a model from guessing names despite a system instruction.
     if (isIdentityQuestion(last.content)) {
       logEvent("chat.identity_guard", { lang });
       return jsonResponse({ reply: lang === "bn" ? IDENTITY_REPLY_BN : IDENTITY_REPLY, source: "policy:identity", lang }, 200);
     }
-    const system = buildSystemPrompt();
+    const system = buildSystemPrompt(lang);
 
-    let reply = await askGroq(turns, system);
-    let source = "groq";
-    if (!reply) {
-      reply = await askGemini(turns, system);
-      source = "gemini";
-    }
-    if (!reply) {
+    let reply = await askGemini(turns, system);
+    let source = "gemini";
+    if (!reply || (lang === "bn" && !hasBangla(reply))) {
       const fallback = matchFaq(last.content);
       reply = fallback.reply;
       source = `faq:${fallback.id}`;
@@ -183,28 +157,20 @@ export async function POST(request: Request): Promise<Response> {
     const invented = unknownPrice(reply);
     if (invented) {
       logEvent("chat.price_guard", { source });
-      reply = HANDOFF_REPLY;
+      reply = handoffReply(lang);
       source = "guard";
     }
 
     const clean = sanitize(reply);
     if (!clean) {
-      return jsonResponse({ reply: HANDOFF_REPLY, source: "handoff", lang }, 200);
+      return jsonResponse({ reply: handoffReply(lang), source: "handoff", lang }, 200);
     }
 
     logEvent("chat.ok", { source, lang, turns: turns.length });
     return jsonResponse({ reply: clean, source, lang }, 200);
-  } catch (error) {
+  } catch {
     logEvent("chat.crash", { status: 1 });
-    try {
-      const body = await readJson(request).catch(() => null);
-      const messages = body && Array.isArray(body.messages) ? body.messages : [];
-      const last = messages[messages.length - 1] as { content?: unknown } | undefined;
-      const content = typeof last?.content === "string" ? last.content : "";
-      const fallback = matchFaq(content || "help");
-      return jsonResponse({ reply: fallback.reply, source: `faq:${fallback.id}` }, 200);
-    } catch {
-      return jsonResponse({ reply: HANDOFF_REPLY, source: "handoff" }, 200);
-    }
+    const fallback = matchFaq(question);
+    return jsonResponse({ reply: fallback.reply, source: `faq:${fallback.id}`, lang: detectChatLanguage(question) }, 200);
   }
 }

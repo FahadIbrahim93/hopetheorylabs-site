@@ -4,7 +4,7 @@
  */
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -114,7 +114,7 @@ try {
     if (id !== "audit") fail(`"${q}" routed to ${id}, expected audit`);
     if (/৳|taka|\btk\b|bdt/i.test(reply)) fail(`audit reply for "${q}" carries a price`);
     if (/founding|introductory|special rate|discount/i.test(reply)) fail(`audit reply for "${q}" mentions a special rate`);
-    if (!/discovery call|per scope|after discovery/i.test(reply)) fail(`audit reply for "${q}" does not say it is quoted per scope`);
+    if (!/discovery call|per scope|after discovery|কথা বলার পর/i.test(reply)) fail(`audit reply for "${q}" does not say it is quoted per scope`);
   }
   ok(`${auditQuestions.length} audit questions get the quoted-per-scope answer with no price`);
 
@@ -151,6 +151,31 @@ try {
     if (!cards.includes(name)) fail(`missing engineering engagement card: ${name}`);
   }
   ok("engineering offers, optional audit and pricing cards are covered");
+
+  const cases = [
+    ["আমার WhatsApp অর্ডারগুলো গুছিয়ে দিতে পারবেন?", "order-automation", /প্যাকিং লিস্ট/],
+    ["Can you turn WhatsApp orders into a packing list?", "order-automation", /packing list/],
+    ["সঞ্চয় অ্যাপটা কী করে?", "product", /নিশ্চিত করতে পারছি না/],
+    ["Is ServeAI available now?", "product", /can’t confirm/],
+    ["Can I use VoiceBooks on Android?", "product", /can’t confirm/],
+    ["২৫ হাজারের প্যাকেজে কী পাব?", "package-details", /ক্যাটালগ/],
+    ["What does Counter include?", "package-details", /Cash on delivery/],
+    ["What will I get with Showroom?", "package-details", /WooCommerce/],
+    ["স্টার্টার প্যাকেজে কী কী পাব?", "package-details", /এক পাতায়/],
+    ["ডোমেইন আর হোস্টিং আলাদা?", "hosting", /আলাদা/],
+    ["Do you include hosting?", "hosting", /separate/],
+    ["কীভাবে শুরু করব?", "process", /কাজের পরিধি/],
+    ["ওয়েবসাইট বানাতে কতদিন লাগবে?", "process", /সময়/],
+    ["Phone number please", "contact", /WhatsApp/],
+    ["কোম্পানির মালিক কে?", "identity", /পরিচয় প্রকাশ করে না/],
+    ["একেবারে অচেনা জিনিস", "handoff", /নিশ্চিত উত্তর/],
+  ];
+  for (const [question, expected, answer] of cases) {
+    const result = route(question);
+    if (result.id !== expected || !answer.test(result.reply)) fail(`${question}: not a useful ${expected} answer (got ${result.id})`);
+  }
+  if (!kbModule.unknownPrice("খরচ ৳১৫,০০০") || kbModule.unknownPrice("২৫,০০০ টাকা")) fail("Bangla-digit price guard");
+  ok(`${cases.length} added realistic buyer prompts and Bangla-digit price guard`);
 
   console.log("check-assistant-kb: all passed");
 } finally {

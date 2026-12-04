@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": { "internal-gemini-preset-demo": false } },
   "headers": [
     {
       "source": "/(.*)",

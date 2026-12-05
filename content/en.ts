@@ -275,7 +275,7 @@ export const en: SiteContent = {
         slug: "shonchoy",
         title: "Shonchoy (সঞ্চয়)",
         tag: "In progress",
-        discipline: "Studio product · Retail operations",
+        discipline: "Retail operations",
         summary:
           "Bangla-first billing, stock and customer dues for small shops. A Hope Theory Labs product tested with sample data. Not live for shops yet.",
         problem:

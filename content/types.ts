@@ -23,7 +23,7 @@ export interface WorkCaseStudy {
   slug: string;
   title: string;
   tag: WorkCaseTag;
-  discipline: "Website" | "Browser game" | "AI integration" | "AI transformation";
+  discipline: "Website" | "Browser game" | "AI integration" | "AI transformation" | "Retail operations";
   summary: string;
   /** Issue #46: the problem and what the build demonstrates, in plain words. */
   problem?: string;

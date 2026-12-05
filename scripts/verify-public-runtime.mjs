@@ -22,6 +22,7 @@ const entries = [
   { path: "/pricing", expect: "html" },
   { path: "/contact", expect: "html" },
   { path: "/work", expect: "html" },
+  { path: "/work/shonchoy", expect: "html" },
   { path: "/work/rollers-republic", expect: "html" },
   { path: "/work/emberfall", expect: "html" },
   { path: "/work/hope-theory-labs-site", expect: "html" },

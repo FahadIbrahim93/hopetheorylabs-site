@@ -272,6 +272,23 @@ export const en: SiteContent = {
     back: "All work",
     cases: [
       {
+        slug: "shonchoy",
+        title: "Shonchoy (সঞ্চয়)",
+        tag: "In progress",
+        discipline: "Retail operations",
+        summary:
+          "Bangla-first billing, stock and customer dues for small shops. A Hope Theory Labs product tested with sample data. Not live for shops yet.",
+        problem:
+          "When a shop tracks sales, stock and dues in separate notebooks, closing the day means checking several records by hand.",
+        demonstrates:
+          "In a mobile browser test with sample records, one cash sale produced a receipt, reduced stock once and matched the day-end report. Hosted sign-in and backup recovery are still to be verified.",
+        deliverables: [
+          "Cash checkout and receipts without collecting customer details for a walk-in sale",
+          "Stock counts, customer dues and a record of partial payments",
+          "A Bangladesh-time day-end report that separates sales from money received",
+        ],
+      },
+      {
         slug: "rollers-republic",
         title: "Rollers Republic",
         tag: "Concept",

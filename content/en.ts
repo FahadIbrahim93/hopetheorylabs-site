@@ -375,7 +375,7 @@ export const en: SiteContent = {
     placeholder: "Type your question",
     send: "Send",
     sending: "Sending…",
-    privacy: "Chat questions may be processed by AI providers. When you save an enquiry, we use your name, contact details and request to follow up. Details may be stored or emailed. To request deletion, email hopetheorylabs@gmail.com. You can also contact us on WhatsApp.",
+    privacy: "Chat questions may be processed by Google Gemini. Do not enter contact details, client records, passwords, or other sensitive information in chat. When you save an enquiry, we use your name, contact details and request to follow up. Details may be stored or emailed. To request deletion, email hopetheorylabs@gmail.com. You can also contact us on WhatsApp.",
     handoff: "I don't have that answer. Message us on WhatsApp and we'll reply there.",
     handoffCta: "Message us on WhatsApp",
     error: "That didn't go through. Try again, or message us on WhatsApp.",

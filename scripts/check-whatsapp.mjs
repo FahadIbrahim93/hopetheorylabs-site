@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+const tscPath = require.resolve("typescript/bin/tsc");
 const fail = (msg) => { console.error("FAIL:", msg); process.exit(1); };
 const ok = (msg) => console.log("ok:", msg);
 const eq = (actual, expected, label) => {
@@ -22,8 +23,8 @@ const eq = (actual, expected, label) => {
 const dir = mkdtempSync(join(tmpdir(), "htl-wa-"));
 try {
   const build = spawnSync(
-    "npx",
-    ["tsc", "lib/whatsapp.ts", "content/en.ts", "content/types.ts", "--outDir", dir, "--rootDir", root, "--module", "commonjs", "--esModuleInterop", "--skipLibCheck", "--target", "ES2020", "--moduleResolution", "node"],
+    process.execPath,
+    [tscPath, "lib/whatsapp.ts", "content/en.ts", "content/types.ts", "--outDir", dir, "--rootDir", root, "--module", "commonjs", "--esModuleInterop", "--skipLibCheck", "--target", "ES2020", "--moduleResolution", "node"],
     { cwd: root, encoding: "utf8" },
   );
   if (build.status !== 0) { console.error(build.stdout, build.stderr); fail("could not compile lib/whatsapp.ts"); }
@@ -111,9 +112,10 @@ try {
       const full = join(path, name);
       if (statSync(full).isDirectory()) { scan(full); continue; }
       if (!/\.(tsx?|mjs|html|txt)$/.test(name)) continue;
-      if (relative(root, full) === "lib/whatsapp.ts" || relative(root, full).startsWith("scripts/check-")) continue;
+      const rel = relative(root, full).replaceAll("\\", "/");
+      if (rel === "lib/whatsapp.ts" || rel.startsWith("scripts/check-")) continue;
       const src = readFileSync(full, "utf8");
-      for (const m of src.matchAll(/wa\.me\/\d+(?!\d|\?text=)/g)) bare.push(`${relative(root, full)}: ${m[0]}`);
+      for (const m of src.matchAll(/wa\.me\/\d+(?!\d|\?text=)/g)) bare.push(`${rel}: ${m[0]}`);
     }
   };
   scan(root);

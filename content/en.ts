@@ -332,7 +332,7 @@ export const en: SiteContent = {
         secondaryLink: { href: "https://github.com/FahadIbrahim93/emberfall", label: "View source on GitHub" },
         gamePreview: {
           imageSrc: "/work/emberfall-hero.png",
-          imageAlt: "EMBERFALL — arcade space shooter title screen and ship in a starfield",
+          imageAlt: "EMBERFALL Wave 05 boss fight: the shielded player ship fires at the Dreadnought amid incoming projectiles.",
           playHref: "https://emberfall-game-two.vercel.app/",
           playLabel: "Play EMBERFALL",
         },

@@ -4,13 +4,14 @@
  */
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+const tscPath = require.resolve("typescript/bin/tsc");
 
 function fail(msg) {
   console.error("FAIL:", msg);
@@ -31,8 +32,8 @@ try {
   // Compile the knowledge base (and the content it reads) to CommonJS so the
   // routing rules can be exercised for real, not just grepped.
   const build = spawnSync(
-    "npx",
-    ["tsc", ...files, "--outDir", dir, "--rootDir", root, "--module", "commonjs", "--esModuleInterop", "--skipLibCheck", "--target", "ES2020", "--moduleResolution", "node"],
+    process.execPath,
+    [tscPath, ...files, "--outDir", dir, "--rootDir", root, "--module", "commonjs", "--esModuleInterop", "--skipLibCheck", "--target", "ES2020", "--moduleResolution", "node"],
     { cwd: root, encoding: "utf8" },
   );
   if (build.status !== 0) {
@@ -42,8 +43,8 @@ try {
   }
   // Prefer esbuild-like: use tsx/ts-node free path via next's tsc project
   const compile = spawnSync(
-    "npx",
-    ["tsc", "--noEmit", "-p", "tsconfig.json"],
+    process.execPath,
+    [tscPath, "--noEmit", "-p", "tsconfig.json"],
     { cwd: root, encoding: "utf8" },
   );
   if (compile.status !== 0) {

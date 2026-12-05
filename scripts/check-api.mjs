@@ -2,12 +2,15 @@
  * Offline API handler smoke tests (no network, no keys).
  * Compiles handlers with the project and exercises scripted FAQ + validation.
  */
+import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const require = createRequire(import.meta.url);
+const tscPath = require.resolve("typescript/bin/tsc");
 
 function fail(msg) {
   console.error("FAIL:", msg);
@@ -18,7 +21,7 @@ function ok(msg) {
   console.log("ok:", msg);
 }
 
-const compile = spawnSync("npx", ["tsc", "--noEmit", "-p", "tsconfig.json"], {
+const compile = spawnSync(process.execPath, [tscPath, "--noEmit", "-p", "tsconfig.json"], {
   cwd: root,
   encoding: "utf8",
 });

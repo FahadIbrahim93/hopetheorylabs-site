@@ -19,10 +19,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4, pinned to upstream commit
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v5, pinned to upstream commit
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, pinned to upstream commit
         with:
           python-version: "3.12"
-      - uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1.7.3, pinned to upstream commit
       - name: Install official OFL fonts and render dependencies
         run: |
           python -m pip install markdown
@@ -56,7 +61,11 @@ jobs:
       - name: Rebuild PDF and verify checked-in content (read-only)
         run: |
           cp brand/guidelines/HTL-Brand-Guidelines.pdf /tmp/htl-checked-in.pdf
-          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          CHROME="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' -perm -u+x -print -quit)"
+          if [ -z "$CHROME" ]; then
+            echo "::error::Playwright Chromium executable not found"
+            exit 1
+          fi
           export CHROME
           git show origin/main:brand/guidelines/HTL-Brand-Guidelines.pdf >/tmp/htl-original.pdf
           python brand/_source/build_guidelines.py

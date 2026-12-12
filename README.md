@@ -4,6 +4,10 @@ Marketing site for **Hope Theory Labs** (Dhaka). It presents a full-service AI a
 
 Routes: `/`, `/about`, `/services`, `/pricing`, `/work`, `/work/[slug]`, `/contact`. Agents: start with [AGENTS.md](AGENTS.md), then [docs/STATUS.md](docs/STATUS.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
+## Engineering readiness
+
+The current engineering hardening programme is documented in [docs/ENGINEERING_READINESS.md](docs/ENGINEERING_READINESS.md). It links the evidence-backed audit, 10/10 implementation plan and multi-agent workflow. Read [docs/AGENT_WORKFLOW.md](docs/AGENT_WORKFLOW.md) before parallel coding work.
+
 ## Live site
 
 **Production:** https://hopetheorylabs.vercel.app

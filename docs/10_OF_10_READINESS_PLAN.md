@@ -35,7 +35,6 @@ A release can be approved only when all of these are true:
 | [#66](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/66) | Manual cross-device, cross-browser, accessibility and latest-build Lighthouse acceptance | Do not count historical QA as current-release evidence |
 | [#87](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/87) | Public brand assets and personal-identity review | Keep separate from API/security work |
 | [#76](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/76) | Honest internal Workflow Lab engineering demo | Not a production security blocker; do after core reliability work |
-| [#110](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/110) | Durable notification status, bounded retries and verified email delivery events | Follow-up to #75; coordinate with #105 and #67 |
 | [#43](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/43) | Approved public identity/positioning constraints | Do not publish founder profiles or unapproved claims |
 
 ## 3. New focused implementation issues

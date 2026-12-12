@@ -62,37 +62,3 @@ jobs:
           name: playwright-report
           path: playwright-report
           retention-days: 7
-
-  # Temporary bootstrap for #106 only. Remove after the lockfile-only remediation commit.
-  dependency-lockfile-preview:
-    name: Preview and commit safe dependency lockfile remediation
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'issue-106-node24-security'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
-        with:
-          ref: ${{ github.head_ref }}
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
-        with:
-          node-version: 24
-          cache: npm
-      - name: Generate a lockfile-only fix within existing package ranges
-        id: lockfix
-        run: npm audit fix --package-lock-only
-      - name: Ensure package manifest was not changed
-        run: git diff --exit-code -- package.json
-      - name: Verify high and critical advisories after remediation
-        run: npm audit --audit-level=high
-      - name: Commit only the reviewed lockfile to this issue branch
-        run: |
-          if git diff --quiet -- package-lock.json; then
-            echo "No package-lock changes are needed."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "fix(deps): update vulnerable transitive lockfile versions"
-          git push origin "HEAD:${GITHUB_HEAD_REF}"

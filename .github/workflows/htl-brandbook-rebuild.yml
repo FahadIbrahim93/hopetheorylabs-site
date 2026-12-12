@@ -61,9 +61,9 @@ jobs:
       - name: Rebuild PDF and verify checked-in content (read-only)
         run: |
           cp brand/guidelines/HTL-Brand-Guidelines.pdf /tmp/htl-checked-in.pdf
-          CHROME="$(find "$HOME/.cache/ms-playwright" -type f -path '*/chrome-linux*/chrome' -perm -u+x -print -quit)"
-          if [ -z "$CHROME" ]; then
-            echo "::error::Playwright Chromium executable not found"
+          CHROME="$(node -e 'const { chromium } = require("@playwright/test"); process.stdout.write(chromium.executablePath())')"
+          if [ ! -x "$CHROME" ]; then
+            echo "::error::Playwright Chromium executable is missing or not executable: $CHROME"
             exit 1
           fi
           export CHROME

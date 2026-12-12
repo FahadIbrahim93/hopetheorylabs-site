@@ -99,7 +99,7 @@ test("honeypot never creates a lead", async ({ request }) => {
   expect(await response.json()).toMatchObject({ saved: false, notified: false });
 });
 
-test("an unconfigured backend cannot claim that a lead was saved or notified", async ({ request }, testInfo) => {
+test("a lead is not successful when the database cannot save it", async ({ request }, testInfo) => {
   // Local CI deliberately has no Supabase or Resend credentials.
   // Do not run this test against production; that requires a separate approved synthetic test.
   // Desktop and mobile projects share one Next server and its in-memory rate limiter.
@@ -114,11 +114,12 @@ test("an unconfigured backend cannot claim that a lead was saved or notified", a
       need: "Check no silent lead loss when storage and email are unconfigured",
     },
   });
-  expect([200, 503]).toContain(response.status());
+  expect(response.status()).toBe(503);
   const result = await response.json();
-  expect(typeof result.saved).toBe("boolean");
-  expect(typeof result.notified).toBe("boolean");
-  expect(result.ok).toBe(result.saved || result.notified);
+  expect(result).toMatchObject({
+    ok: false,
+    saved: false,
+    notified: false,
+  });
   expect(result.whatsapp).toContain("wa.me/");
-  if (!result.saved && !result.notified) expect(response.status()).toBe(503);
 });

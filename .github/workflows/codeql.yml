@@ -27,11 +27,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3, pinned to upstream commit
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4, pinned to upstream commit
         with:
           languages: javascript-typescript
           queries: security-extended
       - name: Perform CodeQL analysis
-        uses: github/codeql-action/analyze@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3, pinned to upstream commit
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4, pinned to upstream commit
         with:
           category: "/language:javascript-typescript"

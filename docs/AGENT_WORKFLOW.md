@@ -76,6 +76,7 @@ This map reflects the 13 December 2026 audit and the PRs that were open at that 
 | #103 — public API hardening | `app/api/chat/route.ts`, `app/api/lead/route.ts`, `lib/assistant/server.ts`, API tests | #75 and #104; implement after the API flows stabilize |
 | #105 — SQL and cron | new forward-only SQL migrations and database runbook/tests | #67 owner permissions and #103 rate-key change; avoid app route files |
 | #106 — CI/runtime/security scanning | `.github/workflows/**`, runtime pin/config, package engine metadata, security scan config | PR #99/package.json and any concurrent CI change |
+| #110 — lead notification outbox/retries | new lead notification migration/table, private worker or scheduler, Resend webhook route, lead operations docs/tests | #75 must land first; coordinate schema/scheduler with #105 and owner settings #67; also wait for #104/#103 if editing `lib/assistant/server.ts` |
 | #66 — manual QA | QA scripts, screenshots, QA result docs | latest visual/assistant PRs; test the final merged release candidate |
 | #67 — owner actions | Vercel/GitHub/Supabase/Resend project settings and production secrets | Fahad only; agents prepare steps, owner applies them |
 
@@ -83,13 +84,14 @@ This map reflects the 13 December 2026 audit and the PRs that were open at that 
 
 **Do not run concurrently on the same source files:**
 
-`PR #98 decision → #75 lead flow → #104 credential migration → #103 API hardening`
+`PR #98 decision → #75 database-first lead flow → #104 credential migration → #103 API hardening → #110 notification outbox/retries`
 
 This is the conservative order because the chat and server helpers are shared. The exact order may be adjusted by Fahad after reviewing the PR diffs, but file ownership must remain explicit.
 
 **Potentially parallel after conflict check:**
 
 - #105 database migration work can be prepared on a separate branch from #106 CI changes.
+- #110 must wait for #75's database-first contract and coordinate with #105's scheduler/function permissions; do not build a second cron/scheduler before reviewing #105.
 - #87 brand collateral audit is separate from backend work.
 - #66 final manual QA should run against the chosen release candidate, not a moving set of concurrent PRs.
 - #76 Workflow Lab should not distract from P0 enquiry/security blockers.

@@ -84,9 +84,21 @@ jobs:
           print('PDF messaging validation passed')
           PY
           pdftotext -layout /tmp/htl-checked-in.pdf /tmp/htl-checked-in.txt
-          if ! cmp -s /tmp/htl-checked-in.txt /tmp/htl-new.txt; then
-            echo "::error::The committed PDF text is stale against the generator; rebuild and commit it."
-            diff -u /tmp/htl-checked-in.txt /tmp/htl-new.txt | head -120 || true
-            exit 1
-          fi
-          echo "PASS: the checked-in PDF matches the current source text"
+          python - <<'PY'
+          from pathlib import Path
+
+          # PDF renderers may wrap the same sentence differently. Compare the
+          # complete word sequence after whitespace normalization, not layout.
+          normalize = lambda path: " ".join(Path(path).read_text().split())
+          checked_in = normalize("/tmp/htl-checked-in.txt")
+          rebuilt = normalize("/tmp/htl-new.txt")
+          if checked_in != rebuilt:
+              import difflib
+              diff = difflib.unified_diff(
+                  checked_in.split(), rebuilt.split(),
+                  fromfile="checked-in-pdf", tofile="rebuilt-pdf", n=8,
+              )
+              print("\n".join(list(diff)[:120]))
+              raise SystemExit("The checked-in PDF text differs from the generator.")
+          print("PASS: checked-in PDF word sequence matches generated source text")
+          PY

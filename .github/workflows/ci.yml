@@ -17,12 +17,14 @@ jobs:
     name: lint-typecheck-build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
+      - name: Audit dependencies for high and critical vulnerabilities
+        run: npm audit --audit-level=high
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -30,14 +32,12 @@ jobs:
         run: npm run perf:first-load
         continue-on-error: true
       - run: npm test
-      # Lighthouse runs against the export this job just built. It used to be a
-      # second job with its own `npm run build`, which duplicated the build and
-      # failed on its own while the same build passed here (issue #50 follow-up).
+      # Lighthouse runs against the production build created above; do not build it twice.
       - name: Lighthouse CI (contrast + accessibility gate)
-        run: npx --yes @lhci/cli@0.14.x autorun
+        run: npx --yes @lhci/cli@0.16.1 autorun
       - name: Upload Lighthouse reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, pinned to upstream commit
         with:
           name: lighthouse-report
           path: .lighthouseci
@@ -47,17 +47,17 @@ jobs:
     name: a11y-playwright-axe
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, pinned to upstream commit
         with:
           name: playwright-report
           path: playwright-report

@@ -35,6 +35,7 @@ A release can be approved only when all of these are true:
 | [#66](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/66) | Manual cross-device, cross-browser, accessibility and latest-build Lighthouse acceptance | Do not count historical QA as current-release evidence |
 | [#87](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/87) | Public brand assets and personal-identity review | Keep separate from API/security work |
 | [#76](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/76) | Honest internal Workflow Lab engineering demo | Not a production security blocker; do after core reliability work |
+| [#110](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/110) | Durable notification status, bounded retries and verified email delivery events | Follow-up to #75; coordinate with #105 and #67 |
 | [#43](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/43) | Approved public identity/positioning constraints | Do not publish founder profiles or unapproved claims |
 
 ## 3. New focused implementation issues
@@ -45,6 +46,7 @@ A release can be approved only when all of these are true:
 | [#103](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/103) | P0 | Request-size/schema validation, safe rate limiting and abuse controls | `app/api/*/route.ts`, `lib/assistant/server.ts` |
 | [#105](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/105) | P1 | Restrict privileged SQL function access and schedule verified cleanup | New Supabase migrations / database verification |
 | [#106](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/106) | P1 | Node LTS upgrade, dependency scanning and GitHub Actions hardening | CI workflows / package runtime config |
+| [#110](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/110) | P1 | Durable lead notification state, bounded retries and delivery webhooks | Lead delivery, new Supabase migration, scheduler/webhook route |
 
 The issue descriptions contain file-level scope, evidence, dependencies and acceptance criteria. Always read the live issue and open PR list before starting.
 
@@ -76,7 +78,7 @@ The issue descriptions contain file-level scope, evidence, dependencies and acce
 
 ### Gate 2 — Make enquiries reliably recorded and recoverable
 
-**Primary issue:** #75. Coordinate with #67.
+**Primary issue:** #75 for database-first correctness. Follow-up [#110](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/110) owns durable email notification state, retries and delivery-event verification. Coordinate with #67.
 
 Recommended desired behavior:
 
@@ -84,7 +86,7 @@ Recommended desired behavior:
 2. Persist the enquiry as the durable company record.
 3. Track notification status separately from record persistence.
 4. Send the owner notification.
-5. Retry transient notification failures safely without creating duplicate leads or duplicate mail.
+5. Track notification outcomes and retry transient failures safely without duplicate leads or duplicate mail (**follow-up #110**, after the database-first change in #75).
 6. Show a truthful message to the visitor and preserve the WhatsApp fallback.
 7. Provide a documented manual review path if a notification is delayed.
 
@@ -92,7 +94,7 @@ The implementation should not equate "email provider accepted a request" with "o
 
 Use an isolated staging database and real test inbox/provider credentials. Tests must hit the actual running Next.js app and real staging services. Production POSTs require Fahad's explicit approval and a single clearly labelled synthetic enquiry.
 
-**Exit:** staging end-to-end lead flow passes for save success, email success, email failure/retry, provider rejection, duplicate submission and WhatsApp fallback; the owner verifies actual inbox delivery.
+**Exit for #75:** staging proves a valid lead is saved before success is returned, and email is attempted only after the save. The owner separately verifies the test inbox. **Exit for #110:** notification state is durable, retries are bounded/idempotent, and delivery/bounce events are verified.
 
 ### Gate 3 — Upgrade and migrate provider credentials
 

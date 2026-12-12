@@ -12,8 +12,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4, pinned to upstream commit
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4, pinned to upstream commit
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
         with:
           node-version: 24
           cache: npm
@@ -54,7 +54,7 @@ jobs:
           if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,txt);
           console.log(txt);
           JS
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v4, pinned to upstream commit
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6, pinned to upstream commit
         if: always()
         with:
           name: htl-five-route-production-qa

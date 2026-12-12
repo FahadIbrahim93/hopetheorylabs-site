@@ -24,6 +24,7 @@ New focused issues:
 - [#103 — public API validation and abuse protection](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/103)
 - [#105 — database function permissions and cleanup](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/105)
 - [#106 — Node LTS, CI and dependency security](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/106)
+- [#110 — durable lead notification state, retries and delivery verification](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/110)
 
 ## Evidence policy
 

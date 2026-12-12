@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Checkout repository
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4, pinned to upstream commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v4, pinned to upstream commit
       - name: Initialize CodeQL
         uses: github/codeql-action/init@bd1677e6543e453c6fa94c1e3b3227af5a7d69d6 # v3, pinned to upstream commit
         with:

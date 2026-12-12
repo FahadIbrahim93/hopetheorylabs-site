@@ -174,7 +174,8 @@ Use an isolated staging database and real test inbox/provider credentials. Tests
 
 Required checks on the current release candidate:
 
-- Routes: `/`, `/about`, `/services`, `/pricing`, `/work`, all work details, `/contact`, assistant and every API route.
+- HTML pages: `/`, `/about`, `/services`, `/pricing`, `/work`, all work details and `/contact`, including the assistant UI on pages where it is available.
+- API routes such as `/api/chat` and `/api/lead`: verify with real HTTP status/body/schema, abuse and integration tests; do **not** apply Lighthouse page scores to JSON endpoints.
 - Devices/widths: 360, 390, 768, 1024, 1280, 1440 and 1920 px, plus representative physical devices.
 - Browsers: Chromium, Safari/WebKit and Firefox.
 - Interactions: mobile nav, forms, WhatsApp, chatbot, keyboard focus, modal focus, 3D interaction and fallback.

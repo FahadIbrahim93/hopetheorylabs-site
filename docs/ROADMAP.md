@@ -4,6 +4,12 @@
 
 **Priority principle:** make production customer contact demonstrably reliable before declaring the site ready; then validate claims, complete real-device QA, publish reproducible engineering proof, and polish the external presence. Keep the approved hero heading and the Instrument system.
 
+## Engineering hardening programme — 13 December 2026
+
+Use [ENGINEERING_READINESS.md](ENGINEERING_READINESS.md) as the index, [ENGINEERING_AUDIT_2026-12-13.md](ENGINEERING_AUDIT_2026-12-13.md) for the evidence snapshot, [10_OF_10_READINESS_PLAN.md](10_OF_10_READINESS_PLAN.md) for gates, and [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) for parallel agent rules. Audit evidence is pinned to commit `06a3f633d05ee8591b7db226ee5ec9ad08204f69`; re-check current `main` and open PRs before coding.
+
+New focused implementation issues: [#104 credentials](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/104) → [#103 API hardening](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/103); separate database work [#105](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/105) and CI/runtime work [#106](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/106). Continue to use existing [#75 lead delivery](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/75), [#67 owner settings](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/67), [#66 QA](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/66), and [#90 launch epic](https://github.com/FahadIbrahim93/hopetheorylabs-site/issues/90); do not duplicate them.
+
 ## Now — production and contact blockers (P0)
 
 | Order | Work | Dependency / acceptance | Owner |

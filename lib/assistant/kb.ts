@@ -65,9 +65,13 @@ export const FACTS_LINES: readonly string[] = [
   `Contact: ${FACTS.contact}`,
 ];
 
+function westernDigits(value: string) {
+  return value.replace(/[০-৯]/g, (digit) => String("০১২৩৪৫৬৭৮৯".indexOf(digit)));
+}
+
 const PRICE_PATTERNS: readonly RegExp[] = [
   /৳\s?[\d,]+/g,
-  /[\d][\d,]{2,}\s*(?:taka|tk|bdt)\b/gi,
+  /[\d][\d,]{2,}\s*(?:(?:taka|tk|bdt)\b|টাকা)/gi,
   /\b(?:taka|tk|bdt)\s*[\d][\d,]{2,}/gi,
 ];
 
@@ -79,7 +83,7 @@ interface PriceHit {
 function priceHits(text: string): PriceHit[] {
   const hits: PriceHit[] = [];
   for (const pattern of PRICE_PATTERNS) {
-    for (const match of text.matchAll(pattern)) {
+    for (const match of westernDigits(text).matchAll(pattern)) {
       const digits = match[0].replace(/[^\d]/g, "");
       if (digits) hits.push({ raw: match[0].trim(), digits });
     }
@@ -115,14 +119,59 @@ export function isIdentityQuestion(message: string): boolean {
   return identityTerm && identityRequest;
 }
 
-export const HANDOFF_REPLY = `${en.assistant.handoff} ${WHATSAPP}`;
+export function detectChatLanguage(text: string): "bn" | "en" {
+  return hasBangla(text) || /\b(?:koto|kivabe|diben|korben|parben|banano|shonchoy diye)\b/i.test(text) ? "bn" : "en";
+}
+
+export function handoffReply(lang: "bn" | "en") {
+  return lang === "bn"
+    ? `এই প্রশ্নের নিশ্চিত উত্তর আমার কাছে নেই। WhatsApp-এ আমাদের টিমকে জিজ্ঞেস করুন: ${WHATSAPP}`
+    : `${en.assistant.handoff} ${WHATSAPP}`;
+}
+
+const tierFeaturesBn: Record<string, string> = {
+  Starter: "মোবাইল-বান্ধব এক পাতায় ব্যবসার তথ্য, ছবি, ঠিকানা, কল ও WhatsApp বাটন এবং আপনার ডোমেইনে সেটআপ।",
+  Counter: "মোবাইল দোকান, নিজে আপডেট করার মতো পণ্যের ক্যাটালগ, WhatsApp-এ অর্ডার আর ক্যাশ অন ডেলিভারি।",
+  Showroom: "Counter-এর সুবিধার সঙ্গে WooCommerce-এ পণ্য, স্টক, অর্ডার ও কুপন, bKash/Nagad ও কুরিয়ার সেটআপ, বেসিক SEO এবং পণ্য নিয়ে প্রশ্নের চ্যাট সহকারী।",
+};
+
+const bnReplies: Record<string, string> = {
+  contact: `WhatsApp-এ ${WHATSAPP_DISPLAY} নম্বরে বা ${EMAIL} ঠিকানায় যোগাযোগ করুন।`,
+  audit: "AI Audit ঐচ্ছিক। আপনার টিমের কাজ দেখে কোথায় সময় বাঁচানো যায় আর কোন কাজ আগে করা উচিত, তা বের করি। কাজের পরিধি বুঝতে কথা বলার পর দাম জানাই।",
+  services: "আমরা ব্যবসার ওয়েবসাইট, অনলাইন দোকান, কাস্টম সফটওয়্যার এবং AI অটোমেশন বানাই। কাস্টম কাজের দাম কাজটা বুঝে বলা হয়।",
+  price: `ওয়েবসাইটের প্যাকেজ: ${en.pricing.tiers.map((tier) => `${tier.name} ${tier.price}`).join(", ")}। একবারের বিল্ড ফি; ডোমেইন ও হোস্টিং আলাদা। কাস্টম কাজের দাম কাজের পরিধি বুঝে বলি।`,
+  discovery: "আগে আপনার টিমের কাজটা বুঝি। তারপর কোথায় সময় নষ্ট হচ্ছে দেখি, সমাধান বানাই এবং আপনাদের টিমের সঙ্গে পরীক্ষা করি। কাজের পরিধি ঠিক হওয়ার পর কোট দিই।",
+  concept: "ওয়েবসাইটের Work পাতায় আমাদের ধারণা ও ডেমো দেখতে পাবেন। ডেমোকে চালু প্রোডাক্ট বা ক্লায়েন্টের ফলাফল ধরে নেবেন না।",
+  ai: "যেখানে সময় বাঁচাতে বা ভুল কমাতে কাজে লাগে, সেখানে AI বা অটোমেশন ব্যবহার করি। আগে কাজটা বুঝি, তারপর উপযুক্ত সমাধান প্রস্তাব করি।",
+  process: "আগে কী দরকার সেটা বুঝি, তারপর কাজের পরিধি ঠিক করি, বানাই ও পরীক্ষা করি। সঠিক সময় কাজের পরিধির ওপর নির্ভর করে।",
+  team: "Hope Theory Labs ঢাকার একটি AI ও সফটওয়্যার ইঞ্জিনিয়ারিং স্টুডিও।",
+  website: "ব্যবসার ওয়েবসাইট ও অনলাইন দোকান বানাই। এক পাতার সাইট, WhatsApp-ভিত্তিক ক্যাটালগ বা WooCommerce দোকান থেকে বেছে নিতে পারবেন।",
+  product: `এই অ্যাপের পাবলিক দাম, ডেমো অ্যাক্সেস বা রিলিজের তথ্য নিশ্চিত করতে পারছি না। WhatsApp-এ জিজ্ঞেস করুন: ${WHATSAPP}`,
+  "order-automation": "WhatsApp অর্ডার থেকে স্টাফের যাচাইয়ের জন্য প্যাকিং লিস্ট তৈরির মতো অটোমেশন নিয়ে কাজ করতে পারি। আগে আপনার অর্ডারের ধরন আর বর্তমান প্রক্রিয়া দেখে কাজের পরিধি ও দাম বলব।",
+  hosting: "ওয়েবসাইট বানানোর ফি থেকে ডোমেইন ও হোস্টিং আলাদা। এগুলো আপনার নামে থাকে। মাসিক রক্ষণাবেক্ষণ ঐচ্ছিক, দাম জানতে জিজ্ঞেস করুন।",
+};
 
 type Rule = { id: string; test: RegExp; reply: string };
 
 const RULES: Rule[] = [
   {
+    id: "product",
+    test: /shonchoy|serve[ -]?ai|voice[ -]?books|সঞ্চ[য়য়]|সার্ভ[ -]?এআই|ভয়েস[ -]?বুক|ভয়েস[ -]?বুক/i,
+    reply: `I can’t confirm public pricing, demo access or release status for that app. Ask the team on WhatsApp: ${WHATSAPP}`,
+  },
+  {
+    id: "order-automation",
+    test: /(?:whatsapp|হ[োও][য়য়]াটসঅ্যাপ|হোয়াটসঅ্যাপ).{0,45}(?:orders?|অর্ডার|autom|প্যাকিং)|(?:packing list|প্যাকিং লিস্ট)/i,
+    reply: "We can discuss automation such as turning WhatsApp orders into a packing list for staff to review. We’ll check your current workflow before scoping or quoting it.",
+  },
+  {
+    id: "hosting",
+    test: /hosting|maintenance|monthly care|হোস্টিং|রক্ষণাবেক্ষণ|ডোমেইন/i,
+    reply: "Domain and hosting are separate from the website build fee and stay in your name. Monthly care is optional and quoted on request.",
+  },
+  {
     id: "contact",
-    test: /whatsapp|phone|number|e-?mail|contact|reach you|talk to|নম্বর|যোগাযোগ|ইমেইল|ফোন|হোয়াটসঅ্যাপ/i,
+    test: /whatsapp|phone|number|e-?mail|contact|reach you|talk to|নম্বর|যোগাযোগ|ইমেইল|ফোন/i,
     reply: `You can reach us on WhatsApp at ${WHATSAPP_DISPLAY}, or email ${EMAIL}.`,
   },
   // The audit is quoted per scope after discovery, so it must never fall into
@@ -139,7 +188,7 @@ const RULES: Rule[] = [
   },
   {
     id: "price",
-    test: /price|pricing|cost|budget|how much|৳|taka|price list|quote|charge|package|tier|starter|counter|showroom|care plan|দাম|খরচ|কত|টাকা|বাজেট|প্যাকেজ/i,
+    test: /price|pricing|cost|budget|how much|৳|taka|price list|quote|charge|package|tier|starter|counter|showroom|care plan|দাম|খরচ|টাকা|বাজেট|প্যাকেজ|\bkoto\b/i,
     reply: `${en.pricing.intro} Website packages: ${PACKAGES}`.trim(),
   },
   // Discovery sits after price on purpose: "how much for a small business site?"
@@ -166,7 +215,7 @@ const RULES: Rule[] = [
   },
   {
     id: "team",
-    test: /who are you|who is|team|about you|founder|company|কে|টিম|কোম্পানি|সম্পর্কে/i,
+    test: /who are you|who is|team|about you|founder|company|আপনারা কারা|টিম|কোম্পানি|সম্পর্কে/i,
     reply: FACTS.studio,
   },
   {
@@ -177,20 +226,38 @@ const RULES: Rule[] = [
 ];
 
 export function matchFaq(message: string): { id: string; reply: string } {
-  for (const rule of RULES) {
-    if (rule.test.test(message)) return { id: rule.id, reply: rule.reply };
+  const lang = detectChatLanguage(message);
+  if (isIdentityQuestion(message)) return { id: "identity", reply: lang === "bn" ? IDENTITY_REPLY_BN : IDENTITY_REPLY };
+  const query = westernDigits(message);
+  if (/includes?|what (?:do|will|can) I get|features|কী পাব|কি পাব|কী কী|কি কি|ki pabo/i.test(query)) {
+    const tier = en.pricing.tiers.find(({ name }) => new RegExp(`\\b${name}\\b`, "i").test(query) ||
+      (name === "Starter" && /১০ হাজার|10\s*হাজার|স্টার্টার|10,?000/.test(query)) ||
+      (name === "Counter" && /25\s*হাজার|কাউন্টার|25,?000/.test(query)) ||
+      (name === "Showroom" && /45\s*হাজার|শোরুম|45,?000/.test(query)));
+    if (tier && !/audit|অডিট|FDE/i.test(query)) {
+      return { id: "package-details", reply: lang === "bn"
+        ? `${tier.name} (${tier.price}): ${tierFeaturesBn[tier.name]}`
+        : `${tier.name} (${tier.price}): ${tier.features.join("; ")}.` };
+    }
   }
-  return { id: "handoff", reply: HANDOFF_REPLY };
+  const rule = RULES.find(({ test }) => test.test(query));
+  if (rule) return { id: rule.id, reply: lang === "bn" ? bnReplies[rule.id] ?? handoffReply(lang) : rule.reply };
+  return { id: "handoff", reply: handoffReply(lang) };
 }
 
-export function buildSystemPrompt(): string {
+export function buildSystemPrompt(lang: "bn" | "en" = "en"): string {
   return [
     "You are the assistant on the Hope Theory Labs website: an AI and software engineering studio in Dhaka, Bangladesh. Services include forward-deployed engineering, custom web/mobile software, AI integration and automation, and enterprise systems/data. The AI Audit is an optional standalone service.",
     "Facts you may use, and the only facts you may use:",
     ...FACTS_LINES.map((line) => `- ${line}`),
+    ...en.pricing.tiers.map((tier) => `- ${tier.name} (${tier.price}): ${tier.features.join("; ")}. ${tier.delivery}`),
+    "- Domain and hosting are separate from the website build; monthly care is optional and quoted on request.",
+    "- WhatsApp order-to-packing-list automation is an example of work we can discuss, not a shipped product or guaranteed result. Staff review it.",
+    "- Do not claim any named product has a public release, an approved price, or demo access unless shown in the facts.",
+    "- Chat is for general questions. Do not request contacts, client data, or secrets. Refer enquiries to the separate form or WhatsApp.",
     "Rules:",
     "- Answer only from the facts above. If the answer is not there, say you don't have it and give the WhatsApp link.",
-    "- Reply in the visitor's language: Bangla if they write Bengali script or ask in Bangla, otherwise English.",
+    lang === "bn" ? "- Reply in natural Bangla, even if the question uses Latin script." : "- Reply in English unless asked to reply in Bangla.",
     "- At most 90 words, plain sentences, no markdown, no bullet characters, no emoji.",
     "- Never invent prices, packages, discounts, timelines, clients, reviews, statistics or credentials.",
     "- Never say a call, meeting or booking is confirmed or created. Enquiries and bookings continue on WhatsApp.",

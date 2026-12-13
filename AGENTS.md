@@ -34,7 +34,7 @@ On 18 Nov 2026, `lint`, `typecheck`, `test` and `build` all passed on `main` (`9
 | `content/en.ts`, `content/types.ts` | **All visible copy**, typed |
 | `lib/whatsapp.ts` | The only place WhatsApp links are built (prefilled `?text=`) |
 | `lib/assistant/` | Assistant knowledge base, price guard, server helpers |
-| `app/api/chat/route.ts`, `app/api/lead/route.ts` | Bundled Next Functions: Groq, then Gemini, then FAQ; lead save/email |
+| `app/api/chat/route.ts`, `app/api/lead/route.ts` | Bundled Next Functions: Gemini, then bilingual FAQ; lead save/email |
 | `brand/` | Instrument brand kit and its build scripts (`brand/README.md`) |
 | `scripts/` | Test and measurement scripts |
 | `tests/` | Playwright specs |

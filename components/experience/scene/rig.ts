@@ -59,6 +59,7 @@ export class SceneRig {
   private ndc = new Vector2();
   private hit = new Vector3();
   private tmp = new Vector3();
+  private burstLocal = new Vector3();
   private frameNodes = Array.from({ length: NODE_COUNT }, () => ({
     x: 0,
     y: 0,
@@ -72,6 +73,7 @@ export class SceneRig {
   private monitorMs = 0;
   private monitorDone = false;
   private cameraConfigured = false;
+  private flowWasActive = false;
 
   constructor(initialTier: QualityTier = "mid") {
     this.coreGroup = new Group();
@@ -201,12 +203,14 @@ export class SceneRig {
       this.ray.setFromCamera(this.ndc, camera);
       if (this.ray.ray.intersectPlane(this.plane, this.hit)) {
         this.coreGroup.worldToLocal(this.hit);
-        this.burstAt(this.hit.clone());
+        this.burstLocal.copy(this.hit);
+        this.burstAt(this.burstLocal);
       }
       frameState.burstScreen = null;
     }
     if (frameState.burstCenter) {
-      this.burstAt(new Vector3(0, 0, 0));
+      this.burstLocal.set(0, 0, 0);
+      this.burstAt(this.burstLocal);
       frameState.burstCenter = false;
     }
 
@@ -218,7 +222,8 @@ export class SceneRig {
 
     const ro = smoothstep(up, 1.4, 2) * (1 - uF * 0.5);
     for (const ring of a.rings) {
-      ring.group.rotation.y = time * ring.speed;
+      // Skip rotation work when rings are fully invisible.
+      if (ro > 0.001) ring.group.rotation.y = time * ring.speed;
       (ring.line.material as LineBasicMaterial).opacity = 0.4 * ro;
       (ring.dots.material as PointsMaterial).opacity = 0.95 * ro;
     }
@@ -231,22 +236,33 @@ export class SceneRig {
 
     const discrete = getDiscrete();
     const hv = discrete.focusNode;
-    a.flowDotMaterial.opacity = 0.95 * uF;
-    const fdp = a.flowDotPositionAttr.array as Float32Array;
-    for (let n = 0; n < NODE_COUNT; n++) {
-      const edge = a.flowEdges[n];
-      const lineMat = edge.line.material as LineBasicMaterial;
-      lineMat.opacity = (hv < 0 ? 0.55 : n === hv ? 1 : 0.15) * uF;
-      for (let j = 0; j < FLOW_DOTS_PER_EDGE; j++) {
-        const u = (time * 0.35 + j / FLOW_DOTS_PER_EDGE + n * 0.13) % 1;
-        edge.curve.getPoint(u, this.tmp);
-        const q = (n * FLOW_DOTS_PER_EDGE + j) * 3;
-        fdp[q] = this.tmp.x;
-        fdp[q + 1] = this.tmp.y;
-        fdp[q + 2] = this.tmp.z;
+    const flowActive = uF > 0.02;
+    if (flowActive) {
+      a.flowDotMaterial.opacity = 0.95 * uF;
+      const fdp = a.flowDotPositionAttr.array as Float32Array;
+      for (let n = 0; n < NODE_COUNT; n++) {
+        const edge = a.flowEdges[n];
+        const lineMat = edge.line.material as LineBasicMaterial;
+        lineMat.opacity = (hv < 0 ? 0.55 : n === hv ? 1 : 0.15) * uF;
+        for (let j = 0; j < FLOW_DOTS_PER_EDGE; j++) {
+          const u = (time * 0.35 + j / FLOW_DOTS_PER_EDGE + n * 0.13) % 1;
+          edge.curve.getPoint(u, this.tmp);
+          const q = (n * FLOW_DOTS_PER_EDGE + j) * 3;
+          fdp[q] = this.tmp.x;
+          fdp[q + 1] = this.tmp.y;
+          fdp[q + 2] = this.tmp.z;
+        }
       }
+      a.flowDotPositionAttr.needsUpdate = true;
+      this.flowWasActive = true;
+    } else if (this.flowWasActive) {
+      // One-shot hide when leaving the flow phase — avoid per-frame buffer uploads on hero.
+      a.flowDotMaterial.opacity = 0;
+      for (let n = 0; n < NODE_COUNT; n++) {
+        (a.flowEdges[n].line.material as LineBasicMaterial).opacity = 0;
+      }
+      this.flowWasActive = false;
     }
-    a.flowDotPositionAttr.needsUpdate = true;
 
     for (let n = 0; n < NODE_COUNT; n++) {
       this.tmp.copy(a.flowNodePositions[n]).multiply(this.flowGroup.scale).add(this.flowGroup.position).project(camera);

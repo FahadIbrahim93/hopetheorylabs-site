@@ -18,10 +18,10 @@ export const en: SiteContent = {
     skip: "Skip to content",
   },
   hero: {
-    eyebrow: "Forward-deployed engineering (FDE) · Dhaka, Bangladesh",
+    eyebrow: "Founder-led engineering · Dhaka, Bangladesh",
     heading: "Find where AI pays off. / Then we build it with you.",
     subheading:
-      "We design, build and integrate AI and software for startups, growing businesses and larger organisations. Our forward-deployed engineers work alongside your team on real workflows, from custom web and mobile products to AI integrations and connected systems. Not sure where to begin? An optional AI Audit ranks the opportunities worth pursuing.",
+      "Hope Theory Labs designs and builds software around how your business actually works. Led by founder Fahad Ibrahim, we combine full-stack product engineering, AI integration and workflow discovery to deliver useful systems with clear scope, measurable outcomes and direct handoff.",
     primaryCta: "Discuss a project", whatsappLink: whatsappProjectLink,
     secondaryCta: "Explore our work", secondaryHref: "/work",
     coreDescription: "An animated intelligence core connects websites, CRM, databases, files, apps, APIs, systems and people.",
@@ -357,8 +357,8 @@ export const en: SiteContent = {
     ],
   },
   about: {
-    eyebrow: "About", heading: "Engineering close to the work.",
-    text: "Hope Theory Labs is a software engineering studio in Dhaka, Bangladesh. We design, build and integrate software for startups, growing businesses and larger organisations — from forward-deployed engineering on the floor to custom products, AI integrations and connected systems. An AI Audit is available when the right starting point is unclear.",
+    eyebrow: "About", heading: "Founder-led, workflow-first engineering.",
+    text: "Founded by Fahad Ibrahim, Hope Theory Labs is a software and AI engineering studio in Dhaka, Bangladesh. We work close to operators and decision-makers to turn real business problems into scoped, tested and maintainable systems — from custom products and AI integrations to connected enterprise workflows.",
   },
   contact: {
     eyebrow: "Contact", heading: "Begin the conversation.",

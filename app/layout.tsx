@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
 import { AssistantLauncher } from "@/components/assistant/AssistantLauncher";
 import { en } from "@/content/en";
 import { Instrument_Sans, Newsreader } from "next/font/google";
@@ -23,9 +24,9 @@ const instrumentSans = Instrument_Sans({
 
 const siteUrl = "https://hopetheorylabs.vercel.app";
 
-const title = "Hope Theory Labs — Forward-deployed AI & software engineering | Dhaka";
+const title = "Hope Theory Labs — Founder-led AI & software engineering | Dhaka";
 const description =
-  "AI and software engineering studio in Dhaka. Forward-deployed engineering, custom web and mobile software, AI integration, and connected enterprise systems. Optional AI Audits for workflow discovery.";
+  "Founder-led AI and software engineering studio in Dhaka. Custom web and mobile products, AI integrations, workflow automation and connected enterprise systems.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -71,7 +72,7 @@ const jsonLd = {
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"

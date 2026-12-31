@@ -3,10 +3,11 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /*
- * POST /api/lead — saves an enquiry and notifies a configured recipient.
+ * POST /api/lead — persists an enquiry, then sends a best-effort email notice.
  *
- * Supabase and Resend are optional. On any failure the response still includes
- * a prefilled WhatsApp link so the visitor can finish by hand.
+ * A successful response requires a durable Supabase record. Email is secondary:
+ * if Resend is unavailable, the saved lead remains available for manual follow-up.
+ * The WhatsApp link is the fallback when the database cannot save the enquiry.
  */
 import { en } from "@/content/en";
 import { WHATSAPP } from "@/lib/assistant/kb";
@@ -83,13 +84,21 @@ export async function POST(request: Request): Promise<Response> {
 
     const lead = { name, contact, need, packageName: packageName || undefined, lang };
     const saved = await saveLead(lead);
-    const notified = await emailLead(lead);
 
-    const delivered = saved || notified;
-    logEvent("lead.result", { saved, notified, lang });
-    // Do not return ok:true if the lead was neither persisted nor delivered.
-    // The UI keeps the prefilled WhatsApp handoff available on failure.
-    return jsonResponse({ ok: delivered, saved, notified, whatsapp }, delivered ? 200 : 503);
+    // The database is the durable record. Never treat email alone as a saved lead.
+    if (!saved) {
+      logEvent("lead.result", { saved: false, notified: false, lang });
+      return jsonResponse(
+        { ok: false, saved: false, notified: false, whatsapp },
+        503,
+      );
+    }
+
+    // Email is a best-effort notification after persistence. "notified" means
+    // Resend accepted the request; it does not prove delivery to the recipient's inbox.
+    const notified = await emailLead(lead);
+    logEvent("lead.result", { saved: true, notified, lang });
+    return jsonResponse({ ok: true, saved: true, notified, whatsapp }, 200);
   } catch {
     logEvent("lead.crash", { status: 1 });
     return jsonResponse(

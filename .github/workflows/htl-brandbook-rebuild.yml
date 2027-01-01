@@ -16,13 +16,18 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, pinned to upstream commit
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, pinned to upstream commit
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6, pinned to upstream commit
         with:
           python-version: "3.12"
-      - uses: browser-actions/setup-chrome@v1
       - name: Install official OFL fonts and render dependencies
         run: |
           python -m pip install markdown
@@ -56,7 +61,11 @@ jobs:
       - name: Rebuild PDF and verify checked-in content (read-only)
         run: |
           cp brand/guidelines/HTL-Brand-Guidelines.pdf /tmp/htl-checked-in.pdf
-          CHROME="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium)"
+          CHROME="$(node -e 'const { chromium } = require("@playwright/test"); process.stdout.write(chromium.executablePath())')"
+          if [ ! -x "$CHROME" ]; then
+            echo "::error::Playwright Chromium executable is missing or not executable: $CHROME"
+            exit 1
+          fi
           export CHROME
           git show origin/main:brand/guidelines/HTL-Brand-Guidelines.pdf >/tmp/htl-original.pdf
           python brand/_source/build_guidelines.py
@@ -75,9 +84,21 @@ jobs:
           print('PDF messaging validation passed')
           PY
           pdftotext -layout /tmp/htl-checked-in.pdf /tmp/htl-checked-in.txt
-          if ! cmp -s /tmp/htl-checked-in.txt /tmp/htl-new.txt; then
-            echo "::error::The committed PDF text is stale against the generator; rebuild and commit it."
-            diff -u /tmp/htl-checked-in.txt /tmp/htl-new.txt | head -120 || true
-            exit 1
-          fi
-          echo "PASS: the checked-in PDF matches the current source text"
+          python - <<'PY'
+          from pathlib import Path
+
+          # PDF renderers may wrap the same sentence differently. Compare the
+          # complete word sequence after whitespace normalization, not layout.
+          normalize = lambda path: " ".join(Path(path).read_text().split())
+          checked_in = normalize("/tmp/htl-checked-in.txt")
+          rebuilt = normalize("/tmp/htl-new.txt")
+          if checked_in != rebuilt:
+              import difflib
+              diff = difflib.unified_diff(
+                  checked_in.split(), rebuilt.split(),
+                  fromfile="checked-in-pdf", tofile="rebuilt-pdf", n=8,
+              )
+              print("\n".join(list(diff)[:120]))
+              raise SystemExit("The checked-in PDF text differs from the generator.")
+          print("PASS: checked-in PDF word sequence matches generated source text")
+          PY
